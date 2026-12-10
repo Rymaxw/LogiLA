@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LogiLA | Dashboard Armada Live & Simulasi ETA</title>
+  <meta name="description" content="Antarmuka operasional dispatcher PT Kerja Bagus Mandiri untuk pemantauan armada live, manajemen pengiriman, lokasi hub, dan simulasi prediksi ETA.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/vendor/leaflet.css">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-workspace">Lewati ke area peta dan operasional</a>
+
+  <div class="app-shell">
+    <aside class="ops-panel" id="ops-panel" aria-label="Panel operasional dispatcher">
+      <header class="panel-header">
+        <a href="/" class="brand" aria-label="LogiLA Beranda">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+              <path d="M5 4V15H15" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="square"/>
+              <circle cx="14.5" cy="5.5" r="2.5" fill="#FEAE0F"/>
+            </svg>
+          </span>
+          <span class="brand-copy">
+            <h1 class="brand-name">LogiLA</h1>
+            <span class="brand-sub">PT Kerja Bagus Mandiri</span>
+          </span>
+        </a>
+        <a href="/" class="home-chip">Beranda</a>
+      </header>
+
+      <nav class="seg-nav" aria-label="Mode operasional">
+        <div class="seg-track seg-track-3" role="tablist" aria-label="Tampilan panel">
+          <button
+            type="button"
+            id="tab-armada"
+            class="seg-btn is-active"
+            role="tab"
+            aria-selected="true"
+            aria-controls="view-armada"
+          >
+            Armada (<span id="fleet-count-tab">18</span>)
+          </button>
+          <button
+            type="button"
+            id="tab-simulasi"
+            class="seg-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="view-simulasi"
+          >
+            Simulasi
+          </button>
+          <button
+            type="button"
+            id="tab-lokasi"
+            class="seg-btn"
+            role="tab"
+            aria-selected="false"
+            aria-controls="view-lokasi"
+          >
+            Lokasi (<span id="hub-count-tab">12</span>)
+          </button>
+        </div>
+      </nav>
+
+      <!-- VIEW 1: ARMADA LIVE (CRUD PENGIRIMAN) -->
+      <section id="view-armada" class="panel-view" role="tabpanel" aria-labelledby="tab-armada">
+        <div class="fleet-controls">
+          <div class="search-action-row">
+            <div class="search-wrap">
+              <label for="fleet-search" class="sr-only">Cari plat truk atau hub tujuan</label>
+              <svg class="search-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M10.8 10.8L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+              </svg>
+              <input
+                type="search"
+                id="fleet-search"
+                class="search-input"
+                placeholder="Cari plat truk atau tujuan..."
+                autocomplete="off"
+              >
+            </div>
+            <button type="button" id="btn-add-shipment" class="btn-add-compact">+ Kirim</button>
+          </div>
+
+          <div class="sla-chips" role="group" aria-label="Filter status risiko SLA">
+            <button type="button" class="sla-chip is-active" data-risk="ALL" aria-pressed="true">
+              Semua <span id="cnt-all">0</span>
+            </button>
+            <button type="button" class="sla-chip" data-risk="HIGH_RISK" aria-pressed="false">
+              <span class="dot dot-risk" aria-hidden="true"></span>Berisiko <span id="cnt-risk">0</span>
+            </button>
+            <button type="button" class="sla-chip" data-risk="WATCH" aria-pressed="false">
+              <span class="dot dot-watch" aria-hidden="true"></span>Pantau <span id="cnt-watch">0</span>
+            </button>
+            <button type="button" class="sla-chip" data-risk="ON_TRACK" aria-pressed="false">
+              <span class="dot dot-ok" aria-hidden="true"></span>Lancar <span id="cnt-ok">0</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="fleet-list" id="fleet-list" aria-live="polite">
+          <div class="state-box" id="fleet-loading">
+            <p class="state-title">Memuat daftar armada...</p>
+            <p class="state-desc">Mengambil data perjalanan aktif dari Cakung HQ.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: SIMULASI ETA -->
+      <section id="view-simulasi" class="panel-view" role="tabpanel" aria-labelledby="tab-simulasi" hidden>
+        <div class="sim-scroll">
+          <div class="preset-block">
+            <p class="field-label">Skenario Cepat</p>
+            <div class="preset-row" role="group" aria-label="Skenario simulasi cepat">
+              <button type="button" class="preset-chip is-active" data-preset="cikarang_rain">Cikarang Hujan</button>
+              <button type="button" class="preset-chip" data-preset="priok_peak">Priok Padat</button>
+              <button type="button" class="preset-chip" data-preset="bandung_heavy">Bandung Berat</button>
+            </div>
+          </div>
+
+          <form id="eta-form" class="eta-form" novalidate>
+            <div class="field">
+              <label for="sim-hub" class="field-label">Hub Tujuan</label>
+              <select id="sim-hub" name="destination_hub" class="field-input" required></select>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="sim-truck" class="field-label">Jenis Truk</label>
+                <select id="sim-truck" name="truck_type" class="field-input">
+                  <option value="CDD_Box">CDD Box (4 ton)</option>
+                  <option value="Fuso_Box">Fuso Box (8 ton)</option>
+                  <option value="Tronton_Wingbox" selected>Tronton Wingbox (15 ton)</option>
+                  <option value="Trailer_40ft">Trailer 40ft (24 ton)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="sim-tonnage" class="field-label">Muatan (ton)</label>
+                <input id="sim-tonnage" name="cargo_tonnage" type="number" min="0.5" max="24" step="0.1" value="12.4" class="field-input" required>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="sim-time" class="field-label">Jam Berangkat</label>
+                <input id="sim-time" name="departure_time" type="time" value="17:15" class="field-input" required>
+              </div>
+              <div class="field">
+                <label for="sim-weather" class="field-label">Kondisi Cuaca</label>
+                <select id="sim-weather" name="weather_condition" class="field-input">
+                  <option value="clear">Cerah</option>
+                  <option value="cloudy">Berawan</option>
+                  <option value="light_rain">Hujan Ringan</option>
+                  <option value="moderate_rain">Hujan Sedang</option>
+                  <option value="heavy_rain" selected>Hujan Deras</option>
+                  <option value="storm">Badai</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="sim-queue" class="field-label">Antrean Bongkar (mnt)</label>
+                <input id="sim-queue" name="warehouse_queue_min" type="number" min="0" max="120" step="1" value="22" class="field-input" required>
+              </div>
+              <div class="field">
+                <label for="sim-day" class="field-label">Hari Pengiriman</label>
+                <select id="sim-day" name="day_of_week" class="field-input">
+                  <option value="0">Senin</option>
+                  <option value="1">Selasa</option>
+                  <option value="2" selected>Rabu</option>
+                  <option value="3">Kamis</option>
+                  <option value="4">Jumat</option>
+                  <option value="5">Sabtu</option>
+                  <option value="6">Minggu</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-predict" class="btn-primary">Hitung Estimasi Tiba</button>
+              <button type="button" id="btn-reset" class="btn-secondary">Reset</button>
+            </div>
+          </form>
+
+          <div id="sim-result-box" class="sim-result" aria-live="polite">
+            <div class="state-box">
+              <p class="state-title">Siap menghitung estimasi</p>
+              <p class="state-desc">Pilih parameter rute lalu tekan Hitung Estimasi Tiba.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: LOKASI HUB (CRUD HUB + KLIK PETA) -->
+      <section id="view-lokasi" class="panel-view" role="tabpanel" aria-labelledby="tab-lokasi" hidden>
+        <div class="fleet-controls" id="hub-list-bar">
+          <div class="search-action-row">
+            <div class="search-wrap">
+              <label for="hub-search" class="sr-only">Cari nama lokasi hub</label>
+              <svg class="search-icon" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                <circle cx="7" cy="7" r="4.8" stroke="currentColor" stroke-width="1.6"/>
+                <path d="M10.8 10.8L14 14" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+              </svg>
+              <input
+                type="search"
+                id="hub-search"
+                class="search-input"
+                placeholder="Cari lokasi hub tujuan..."
+                autocomplete="off"
+              >
+            </div>
+            <button type="button" id="btn-add-hub" class="btn-add-compact">+ Lokasi</button>
+          </div>
+        </div>
+
+        <!-- Inline Add / Edit Hub Form (keeps map clickable on the right!) -->
+        <div id="hub-form-wrap" class="sim-scroll" hidden>
+          <div class="inline-form-head">
+            <h2 id="hub-form-title" class="inline-form-title">Tambah Lokasi Hub</h2>
+            <button type="button" id="btn-hub-cancel" class="link-btn">Batal</button>
+          </div>
+
+          <p class="map-pick-hint">Klik titik mana saja di peta kanan untuk mengisi koordinat dan estimasi jarak otomatis.</p>
+
+          <form id="hub-form" class="eta-form" novalidate>
+            <input type="hidden" id="hub-edit-id" value="">
+
+            <div class="field">
+              <label for="hub-name" class="field-label">Nama Lokasi Hub</label>
+              <input id="hub-name" type="text" class="field-input" placeholder="Contoh: Gudang Distribusi BSD Serpong" required minlength="3" maxlength="100">
+            </div>
+
+            <div class="field">
+              <label for="hub-corridor" class="field-label">Koridor Distribusi</label>
+              <select id="hub-corridor" class="field-input">
+                <option value="corridor_east_industrial">Timur (Bekasi-Cikarang-Karawang)</option>
+                <option value="corridor_west_banten">Barat (Tangerang-Balaraja-Serang)</option>
+                <option value="corridor_north_port">Utara (Priok-Marunda)</option>
+                <option value="corridor_south_bogor">Selatan (Depok-Bogor)</option>
+                <option value="corridor_intercity_jabar">Antarkota Jabar (Purwakarta-Bandung)</option>
+              </select>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="hub-lat" class="field-label">Latitude</label>
+                <input id="hub-lat" type="number" step="0.0001" min="-7.35" max="-5.85" value="-6.2850" class="field-input mono" required>
+              </div>
+              <div class="field">
+                <label for="hub-lon" class="field-label">Longitude</label>
+                <input id="hub-lon" type="number" step="0.0001" min="105.85" max="108.15" value="106.6650" class="field-input mono" required>
+              </div>
+            </div>
+
+            <div class="field-row">
+              <div class="field">
+                <label for="hub-dist" class="field-label">Jarak Jalan (km)</label>
+                <input id="hub-dist" type="number" step="0.1" min="2" max="350" value="41.5" class="field-input" required>
+              </div>
+              <div class="field">
+                <label for="hub-queue" class="field-label">Antrean Dock (mnt)</label>
+                <input id="hub-queue" type="number" step="1" min="0" max="90" value="18" class="field-input" required>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="hub-route-type" class="field-label">Karakteristik Jalur</label>
+              <select id="hub-route-type" class="field-input">
+                <option value="urban_arterial">Arteri Kota</option>
+                <option value="toll_mixed" selected>Tol Campuran</option>
+                <option value="toll_heavy">Dominan Jalan Tol</option>
+              </select>
+            </div>
+
+            <p id="hub-form-error" class="form-error" role="alert" hidden></p>
+
+            <div class="form-actions">
+              <button type="submit" id="btn-hub-save" class="btn-primary">Simpan Lokasi</button>
+              <button type="button" id="btn-hub-cancel-2" class="btn-secondary">Batal</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="fleet-list" id="hub-list" aria-live="polite"></div>
+      </section>
+
+      <footer class="panel-footer">
+        <span class="pf-meta" id="panel-footer-meta">Cakung HQ &middot; 12 hub tujuan</span>
+        <a href="/docs" class="pf-link">API Docs</a>
+      </footer>
+    </aside>
+
+    <main id="main-workspace" class="map-workspace">
+      <div class="map-top-controls">
+        <button
+          type="button"
+          id="mobile-panel-toggle"
+          class="mobile-panel-btn"
+          aria-expanded="false"
+          aria-controls="ops-panel"
+        >
+          Daftar Armada
+        </button>
+
+        <div class="map-toolbar" role="toolbar" aria-label="Kontrol peta koridor">
+          <div class="mt-select-wrap">
+            <label for="corridor-filter" class="sr-only">Filter koridor distribusi</label>
+            <select id="corridor-filter" class="mt-select">
+              <option value="ALL">Semua Koridor</option>
+              <option value="corridor_east_industrial">Timur (Bekasi-Cikarang-Karawang)</option>
+              <option value="corridor_west_banten">Barat (Tangerang-Balaraja-Serang)</option>
+              <option value="corridor_north_port">Utara (Priok-Marunda)</option>
+              <option value="corridor_south_bogor">Selatan (Depok-Bogor)</option>
+              <option value="corridor_intercity_jabar">Antarkota Jabar (Purwakarta-Bandung)</option>
+            </select>
+          </div>
+          <span class="mt-divider" aria-hidden="true"></span>
+          <button type="button" id="btn-basemap" class="mt-btn">
+            <span class="mt-muted">Peta:</span> <strong id="basemap-label">Esri Street</strong>
+          </button>
+        </div>
+      </div>
+
+      <div id="map-pick-banner" class="map-pick-banner" hidden>
+        Mode pilih lokasi aktif: klik titik pada peta untuk menentukan koordinat hub baru.
+      </div>
+
+      <div id="route-map" class="route-map" aria-label="Peta interaktif rute dan posisi armada Jabodetabek"></div>
+
+      <!-- Selected Truck Floating Detail Sheet (Fleet mode) -->
+      <section id="selected-sheet" class="selected-sheet" aria-label="Detail perjalanan armada terpilih" hidden>
+        <div class="ss-head">
+          <div class="ss-id-wrap">
+            <strong id="ss-plate" class="ss-plate">B-9558-KBM</strong>
+            <span id="ss-truck" class="ss-truck">Tronton Wingbox</span>
+          </div>
+          <div class="ss-head-right">
+            <span id="ss-badge" class="sla-badge badge-risk">Berisiko SLA</span>
+            <button type="button" id="ss-close" class="ss-close" aria-label="Tutup detail armada">
+              <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <p class="ss-eta-label">Estimasi Tiba</p>
+        <div class="ss-eta-row">
+          <strong id="ss-clock" class="ss-clock">12:57 WIB</strong>
+          <span id="ss-dur" class="ss-dur">239 mnt</span>
+          <span id="ss-delay" class="ss-delay">+166 mnt terlambat</span>
+        </div>
+
+        <div class="ss-route-strip">
+          <span class="rs-node"><span class="rs-dot rs-dot-origin" aria-hidden="true"></span>Cakung HQ</span>
+          <span class="rs-line"><span id="ss-dist" class="rs-dist">43.5 km</span></span>
+          <span class="rs-node"><span id="ss-dest-short">Tangerang Bitung</span><span id="ss-dot-dest" class="rs-dot rs-dot-risk" aria-hidden="true"></span></span>
+        </div>
+
+        <div class="ss-facts">
+          <div>
+            <span class="ss-fk">Muatan</span>
+            <strong id="ss-load" class="ss-fv">11.3 / 15 ton</strong>
+          </div>
+          <div>
+            <span class="ss-fk">Cuaca Rute</span>
+            <strong id="ss-weather" class="ss-fv">Badai</strong>
+          </div>
+          <div>
+            <span class="ss-fk">Rentang Tiba</span>
+            <strong id="ss-band" class="ss-fv mono">228-249 mnt</strong>
+          </div>
+        </div>
+
+        <p id="ss-note" class="ss-note"></p>
+        <div class="ss-action-row">
+          <button type="button" id="ss-simulate-btn" class="btn-primary ss-cta">Simulasikan Rute</button>
+          <button type="button" id="ss-edit-btn" class="btn-secondary ss-act-btn">Edit</button>
+          <button type="button" id="ss-delete-btn" class="btn-danger ss-act-btn">Hapus</button>
+        </div>
+      </section>
+
+      <div class="map-zoom-stack" role="group" aria-label="Kontrol zoom peta">
+        <button type="button" id="btn-zoom-in" class="zoom-btn" aria-label="Perbesar peta">+</button>
+        <button type="button" id="btn-zoom-out" class="zoom-btn" aria-label="Perkecil peta">-</button>
+        <button type="button" id="btn-zoom-reset" class="zoom-btn zoom-btn-reset" aria-label="Reset tampilan peta">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/>
+            <circle cx="8" cy="8" r="1.6" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL: TAMBAH / EDIT PENGIRIMAN -->
+  <div id="shipment-modal-backdrop" class="modal-backdrop" hidden>
+    <div
+      id="shipment-modal"
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="shipment-modal-title"
+    >
+      <div class="modal-head">
+        <h2 id="shipment-modal-title" class="modal-title">Catat Pengiriman Baru</h2>
+        <button type="button" id="btn-close-ship-modal" class="ss-close" aria-label="Tutup form pengiriman">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M3 3L11 11M11 3L3 11" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="shipment-form" class="eta-form modal-form" novalidate>
+        <input type="hidden" id="ship-edit-id" value="">
+
+        <div class="field-row">
+          <div class="field">
+            <label for="ship-plate" class="field-label">Plat Nomor Truk</label>
+            <input id="ship-plate" type="text" class="field-input mono" placeholder="B-9214-KBM" required minlength="4" maxlength="24">
+          </div>
+          <div class="field">
+            <label for="ship-truck" class="field-label">Jenis Truk</label>
+            <select id="ship-truck" class="field-input">
+              <option value="CDD_Box">CDD Box (4 ton)</option>
+              <option value="Fuso_Box">Fuso Box (8 ton)</option>
+              <option value="Tronton_Wingbox" selected>Tronton Wingbox (15 ton)</option>
+              <option value="Trailer_40ft">Trailer 40ft (24 ton)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="ship-hub" class="field-label">Hub Tujuan</label>
+          <select id="ship-hub" class="field-input" required></select>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="ship-tonnage" class="field-label">Muatan (ton)</label>
+            <input id="ship-tonnage" type="number" step="0.1" min="0.5" max="24" value="11.5" class="field-input" required>
+          </div>
+          <div class="field">
+            <label for="ship-time" class="field-label">Jam Berangkat</label>
+            <input id="ship-time" type="time" value="09:15" class="field-input" required>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="ship-weather" class="field-label">Kondisi Cuaca</label>
+            <select id="ship-weather" class="field-input">
+              <option value="clear">Cerah</option>
+              <option value="cloudy">Berawan</option>
+              <option value="light_rain">Hujan Ringan</option>
+              <option value="moderate_rain">Hujan Sedang</option>
+              <option value="heavy_rain">Hujan Deras</option>
+              <option value="storm">Badai</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ship-queue" class="field-label">Antrean Dock (mnt)</label>
+            <input id="ship-queue" type="number" min="0" max="120" value="18" class="field-input" required>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="ship-day" class="field-label">Hari Pengiriman</label>
+            <select id="ship-day" class="field-input">
+              <option value="0">Senin</option>
+              <option value="1">Selasa</option>
+              <option value="2" selected>Rabu</option>
+              <option value="3">Kamis</option>
+              <option value="4">Jumat</option>
+              <option value="5">Sabtu</option>
+              <option value="6">Minggu</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="ship-progress" class="field-label">Progres Rute (%)</label>
+            <input id="ship-progress" type="number" min="5" max="95" value="25" class="field-input" required>
+          </div>
+        </div>
+
+        <p id="ship-form-error" class="form-error" role="alert" hidden></p>
+
+        <div class="form-actions">
+          <button type="submit" id="btn-ship-save" class="btn-primary">Simpan &amp; Hitung ETA</button>
+          <button type="button" id="btn-ship-cancel" class="btn-secondary">Batal</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: KONFIRMASI HAPUS -->
+  <div id="confirm-modal-backdrop" class="modal-backdrop" hidden>
+    <div
+      id="confirm-modal"
+      class="modal-card modal-card-sm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="confirm-modal-title"
+    >
+      <h2 id="confirm-modal-title" class="modal-title">Hapus Data</h2>
+      <p id="confirm-modal-msg" class="modal-desc"></p>
+      <p id="confirm-modal-err" class="form-error" role="alert" hidden></p>
+      <div class="form-actions">
+        <button type="button" id="btn-confirm-yes" class="btn-danger-solid">Ya, Hapus</button>
+        <button type="button" id="btn-confirm-no" class="btn-secondary">Batal</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app-toast" class="app-toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="/static/vendor/leaflet.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>

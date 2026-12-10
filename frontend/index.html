@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LogiLA | Prediksi ETA Armada & Monitoring Logistik PT Kerja Bagus Mandiri</title>
+  <meta name="description" content="Sistem monitoring armada dan prediksi Estimated Time of Arrival (ETA) real-time untuk operasional logistik PT Kerja Bagus Mandiri di 12 hub Jabodetabek dan Jawa Barat.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/vendor/leaflet.css">
+  <link rel="stylesheet" href="/static/home.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <div class="nav-shell" id="nav-shell">
+    <nav class="top-nav" aria-label="Navigasi utama">
+      <a href="/" class="brand" aria-label="LogiLA Beranda">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none">
+            <path d="M5 4V15H15" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="square"/>
+            <circle cx="14.5" cy="5.5" r="2.5" fill="#FEAE0F"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong class="brand-name">LogiLA</strong>
+          <span class="brand-sub">PT Kerja Bagus Mandiri</span>
+        </span>
+      </a>
+
+      <div class="nav-right">
+        <div class="nav-links" id="nav-links">
+          <a href="/app" class="nav-link">Armada Live</a>
+          <a href="/app#simulasi" class="nav-link">Simulasi ETA</a>
+        </div>
+
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          id="mobile-menu-btn"
+          aria-label="Buka menu navigasi"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M3 5H17M3 10H17M3 15H17" stroke="currentColor" stroke-width="1.8" stroke-linecap="square"/>
+          </svg>
+        </button>
+      </div>
+    </nav>
+
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <a href="/app" class="mobile-link">Armada Live</a>
+      <a href="/app#simulasi" class="mobile-link">Simulasi ETA</a>
+    </div>
+  </div>
+
+  <header class="hero-header">
+    <div class="hero-media" aria-hidden="true">
+      <img
+        src="/static/assets/hero_highway.jpg"
+        alt=""
+        width="1408"
+        height="768"
+        fetchpriority="high"
+        class="hero-bg-img"
+      >
+      <div class="hero-scrim"></div>
+    </div>
+
+    <div class="hero-content container">
+      <h1 class="hero-title">PREDIKSI ETA ARMADA.<br>TERUKUR DI LAPANGAN.</h1>
+      <p class="hero-subtitle">
+        Pantau pergerakan armada PT Kerja Bagus Mandiri dari Cakung HQ ke 12 hub Jabodetabek dan Jawa Barat, lengkap dengan deteksi dini risiko keterlambatan SLA.
+      </p>
+
+      <form class="hero-bar" id="hero-route-form" action="/app" method="get">
+        <label for="hero-hub-select" class="sr-only">Pilih koridor tujuan pengiriman</label>
+        <div class="hero-select-wrap">
+          <select id="hero-hub-select" name="hub" class="hero-select">
+            <option value="Cikarang_Jababeka">Cakung HQ -> Cikarang Jababeka (34.8 km)</option>
+            <option value="Tangerang_Bitung">Cakung HQ -> Tangerang Bitung (45.2 km)</option>
+            <option value="Tanjung_Priok_Port">Cakung HQ -> Pelabuhan Tanjung Priok (11.8 km)</option>
+            <option value="Bandung_Gedebage">Cakung HQ -> Bandung Gedebage (136.5 km)</option>
+            <option value="Bogor_Cibinong">Cakung HQ -> Bogor Cibinong (43.5 km)</option>
+          </select>
+          <svg class="select-chevron" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+            <path d="M3 5L7 9L11 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/>
+          </svg>
+        </div>
+        <button type="submit" class="btn btn-amber hero-submit">Buka Dashboard</button>
+      </form>
+
+      <p class="hero-meta" id="hero-meta-line">
+        18 armada aktif &middot; 12 hub tujuan &middot; Langsung terhubung peta rute Jabodetabek
+      </p>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="subhero-band" aria-label="Ringkasan simulasi">
+      <div class="container subhero-grid">
+        <h2 class="subhero-title">Antisipasi keterlambatan sebelum armada berangkat</h2>
+        <p class="subhero-copy">
+          Perhitungkan jam sibuk tol, intensitas hujan, tonase muatan, dan antrean bongkar gudang dalam satu kalkulasi cepat.
+        </p>
+        <div class="subhero-action">
+          <a href="/app#simulasi" class="btn btn-outline-light">Coba Simulasi ETA</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="proof-band" aria-labelledby="proof-heading">
+      <div class="container">
+        <h2 id="proof-heading" class="section-h2">
+          Dirancang untuk dispatcher.<br>
+          Terukur <span class="amber-underline">di setiap koridor.</span>
+        </h2>
+        <p class="section-lead">
+          Seluruh angka di bawah ini berasal langsung dari pengujian dataset historis pengiriman PT Kerja Bagus Mandiri dan benchmark server lokal.
+        </p>
+
+        <div class="metrics-grid">
+          <article class="metric-col">
+            <p class="metric-label">CAKUPAN JARINGAN</p>
+            <p class="metric-value" id="metric-hubs">12 Hub</p>
+            <p class="metric-desc">Koridor distribusi Jabodetabek &amp; Jawa Barat</p>
+          </article>
+
+          <article class="metric-col">
+            <p class="metric-label">PRESISI ESTIMASI ETA</p>
+            <p class="metric-value" id="metric-mae">7.28 mnt</p>
+            <p class="metric-desc" id="metric-mae-desc">Rata-rata selisih (82.7% lebih presisi dari statis)</p>
+          </article>
+
+          <article class="metric-col">
+            <p class="metric-label">KECEPATAN KALKULASI</p>
+            <p class="metric-value" id="metric-latency">2.76 ms</p>
+            <p class="metric-desc">Latensi respons ETA p95 (batas target &lt; 500 ms)</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="inaction-band" aria-labelledby="inaction-heading">
+      <div class="container">
+        <p class="eyebrow eyebrow-dark">[ IN ACTION ]</p>
+        <h2 id="inaction-heading" class="section-h2 section-h2-light">
+          Satu layar. <span class="amber-underline">Kendali penuh.</span>
+        </h2>
+        <p class="section-lead section-lead-light">
+          Dari daftar armada berisiko hingga simulasi cuaca dan rute tol, semua bekerja dalam satu antarmuka.
+        </p>
+
+        <div class="split-showcase">
+          <div class="accordion-col" role="list">
+            <div class="acc-item is-open" data-scenario="fleet" role="listitem">
+              <button type="button" class="acc-trigger" aria-expanded="true" aria-controls="acc-panel-fleet">
+                <span class="acc-title">Pemantauan armada live</span>
+                <span class="acc-marker" aria-hidden="true">[-]</span>
+              </button>
+              <div class="acc-panel" id="acc-panel-fleet">
+                <p class="acc-desc">
+                  Truk yang berisiko melewati batas SLA otomatis muncul paling atas lengkap dengan estimasi jam tiba, status cuaca koridor, dan aksi simulasi cepat.
+                </p>
+                <a href="/app" class="btn btn-amber btn-sm">Buka Armada Live</a>
+              </div>
+            </div>
+
+            <div class="acc-item" data-scenario="weather" role="listitem">
+              <button type="button" class="acc-trigger" aria-expanded="false" aria-controls="acc-panel-weather">
+                <span class="acc-title">Simulasi cuaca &amp; jam sibuk</span>
+                <span class="acc-marker" aria-hidden="true">[+]</span>
+              </button>
+              <div class="acc-panel" id="acc-panel-weather" hidden>
+                <p class="acc-desc">
+                  Bandingkan durasi tempuh saat hujan deras, jam berangkat padat, muatan berat, dan antrean gudang sebelum melepas pengiriman.
+                </p>
+                <a href="/app#simulasi" class="btn btn-amber btn-sm">Jalankan Simulasi</a>
+              </div>
+            </div>
+
+            <div class="acc-item" data-scenario="sla" role="listitem">
+              <button type="button" class="acc-trigger" aria-expanded="false" aria-controls="acc-panel-sla">
+                <span class="acc-title">Peringatan dini risiko SLA</span>
+                <span class="acc-marker" aria-hidden="true">[+]</span>
+              </button>
+              <div class="acc-panel" id="acc-panel-sla" hidden>
+                <p class="acc-desc">
+                  Setiap perjalanan dikelompokkan otomatis menjadi Lancar, Pantau, atau Berisiko SLA beserta rentang waktu tiba yang realistis.
+                </p>
+                <a href="/app" class="btn btn-amber btn-sm">Lihat Status SLA</a>
+              </div>
+            </div>
+
+            <div class="acc-item" data-scenario="api" role="listitem">
+              <button type="button" class="acc-trigger" aria-expanded="false" aria-controls="acc-panel-api">
+                <span class="acc-title">Integrasi REST API terbuka</span>
+                <span class="acc-marker" aria-hidden="true">[+]</span>
+              </button>
+              <div class="acc-panel" id="acc-panel-api" hidden>
+                <p class="acc-desc">
+                  Dokumentasi OpenAPI / Swagger UI interaktif tersedia langsung di /docs untuk pengujian payload prediksi ETA secara real-time.
+                </p>
+                <a href="/docs" class="btn btn-amber btn-sm">Buka API Docs</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="dark-map-col">
+            <div id="home-preview-map" class="home-preview-map" aria-label="Peta pratinjau rute pengiriman Jabodetabek"></div>
+            <div class="telemetry-callout" aria-live="polite">
+              <div class="tc-top">
+                <span class="tc-id" id="tc-id">B-9381-KBM &middot; CDD Box</span>
+                <span class="tc-pill" id="tc-pill">169 MNT</span>
+              </div>
+              <p class="tc-loc" id="tc-loc">Cikarang Jababeka,<br>Koridor Tol Japek</p>
+              <p class="tc-meta" id="tc-meta">Tiba 11:28 WIB &middot; Hujan Deras &middot; +109 mnt</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="field-band" aria-labelledby="field-heading">
+      <div class="container">
+        <p class="eyebrow eyebrow-light">[ OPERASIONAL ]</p>
+        <h2 id="field-heading" class="section-h2">
+          Dibangun untuk <span class="amber-underline">keputusan cepat</span>
+        </h2>
+
+        <div class="field-grid">
+          <ol class="field-list">
+            <li class="field-item">
+              <span class="field-num">01</span>
+              <div>
+                <h3 class="field-item-title">Prioritas Risiko Otomatis</h3>
+                <p class="field-item-desc">
+                  Armada dengan risiko keterlambatan tertinggi langsung muncul teratas agar dispatcher bisa menghubungi penerima lebih awal.
+                </p>
+              </div>
+            </li>
+            <li class="field-item">
+              <span class="field-num">02</span>
+              <div>
+                <h3 class="field-item-title">Peta Koridor Tol Realistis</h3>
+                <p class="field-item-desc">
+                  Visualisasi rute aktual Tol JORR, Japek, Jagorawi, dan Jakarta-Tangerang dari Cakung HQ ke 12 hub pengiriman.
+                </p>
+              </div>
+            </li>
+            <li class="field-item">
+              <span class="field-num">03</span>
+              <div>
+                <h3 class="field-item-title">Simulasi Sebelum Lepas Muatan</h3>
+                <p class="field-item-desc">
+                  Uji skenario hujan deras, muatan berat, dan antrean bongkar gudang untuk menentukan jam keberangkatan paling aman.
+                </p>
+              </div>
+            </li>
+          </ol>
+
+          <figure class="field-photo-wrap">
+            <img
+              src="/static/assets/hub_operations.jpg"
+              alt="Deretan truk boks pengiriman di area loading dock gudang distribusi"
+              width="1200"
+              height="896"
+              loading="lazy"
+              class="field-photo"
+            >
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing-band" aria-labelledby="closing-heading">
+      <div class="container closing-inner">
+        <h2 id="closing-heading" class="closing-title">SIAP PANTAU ARMADA HARI INI?</h2>
+        <p class="closing-sub">
+          Masuk langsung ke peta operasional LogiLA atau jalankan simulasi estimasi kedatangan sekarang.
+        </p>
+        <div class="closing-actions">
+          <a href="/app" class="btn btn-amber">Buka Dashboard LogiLA</a>
+          <a href="/app#simulasi" class="btn btn-outline-light">Simulasi ETA</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-top">
+      <div class="footer-brand">
+        <div class="brand-inline">
+          <span class="brand-mark brand-mark-sm" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none">
+              <path d="M5 4V15H15" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="square"/>
+              <circle cx="14.5" cy="5.5" r="2.5" fill="#FEAE0F"/>
+            </svg>
+          </span>
+          <strong class="footer-brand-name">LogiLA</strong>
+        </div>
+        <p class="footer-brand-sub">PT Kerja Bagus Mandiri &middot; Cakung HQ, Jakarta Timur</p>
+      </div>
+
+      <div class="footer-cols">
+        <div class="footer-col">
+          <h3 class="footer-col-title">Aplikasi</h3>
+          <ul>
+            <li><a href="/app">Armada Live</a></li>
+            <li><a href="/app#simulasi">Simulasi ETA</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3 class="footer-col-title">Dokumentasi</h3>
+          <ul>
+            <li><a href="/docs">API Docs (Swagger UI)</a></li>
+            <li><a href="/health">Status Layanan (/health)</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="container footer-bottom">
+      <p>LogiLA Logistics Live Action &middot; Sistem Monitoring Armada &amp; Prediksi ETA</p>
+    </div>
+  </footer>
+
+  <script src="/static/vendor/leaflet.js" defer></script>
+  <script src="/static/home.js" defer></script>
+</body>
+</html>

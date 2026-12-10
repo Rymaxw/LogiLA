@@ -1,0 +1,35 @@
+{
+  "measured_at_utc": "2026-12-10T07:51:59.534137+00:00",
+  "protocol": {
+    "endpoint": "POST /predict-eta",
+    "mode": "sequential_http_roundtrip_local_uvicorn",
+    "warmup_requests": 20,
+    "measured_requests": 250,
+    "scenario_variants": 5,
+    "target_threshold_ms": 500.0
+  },
+  "environment": {
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "machine": "arm64",
+    "python_version": "3.12.15",
+    "model_name": "LightGBM_Optuna",
+    "model_version": "lightgbm_optuna_v1"
+  },
+  "http_roundtrip_ms": {
+    "min": 2.44,
+    "mean": 2.61,
+    "p50": 2.6,
+    "p95": 2.76,
+    "p99": 2.94,
+    "max": 3.01
+  },
+  "server_inference_ms": {
+    "mean": 1.95,
+    "p50": 1.94,
+    "p95": 2.07,
+    "max": 2.35
+  },
+  "throughput_rps": 381.35,
+  "error_count": 0,
+  "target_passed": true
+}

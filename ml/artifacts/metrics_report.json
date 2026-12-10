@@ -1,0 +1,292 @@
+{
+  "trained_at_utc": "2026-12-10T07:43:18.364357+00:00",
+  "elapsed_seconds": 199.55,
+  "optuna_trials_per_family": 20,
+  "target_mae_threshold_min": 10.0,
+  "selection_criterion": "lowest_spatial_cv_mae_mean_on_dev_set",
+  "winning_model": "LightGBM_Optuna",
+  "winning_model_version": "lightgbm_optuna_v1",
+  "winning_holdout_metrics": {
+    "mae_min": 7.283,
+    "rmse_min": 10.291,
+    "r2": 0.9705,
+    "median_ae_min": 5.467,
+    "p90_ae_min": 15.143
+  },
+  "winning_spatial_cv": {
+    "spatial_cv_mae_mean": 11.721,
+    "spatial_cv_mae_std": 3.397,
+    "spatial_cv_rmse_mean": 15.973,
+    "fold_maes": [
+      8.838,
+      17.969,
+      9.58,
+      12.69,
+      9.528
+    ]
+  },
+  "target_mae_passed": true,
+  "mae_improvement_vs_static_pct": 82.69,
+  "model_comparison": {
+    "Static_Rule_Baseline": {
+      "spatial_cv": {
+        "spatial_cv_mae_mean": 41.544,
+        "spatial_cv_mae_std": 0.0,
+        "spatial_cv_rmse_mean": 53.797
+      },
+      "holdout": {
+        "mae_min": 42.075,
+        "rmse_min": 54.671,
+        "r2": 0.1682,
+        "median_ae_min": 34.825,
+        "p90_ae_min": 80.654
+      }
+    },
+    "LinearRegression": {
+      "spatial_cv": {
+        "spatial_cv_mae_mean": 13.408,
+        "spatial_cv_mae_std": 5.311,
+        "spatial_cv_rmse_mean": 19.953,
+        "fold_maes": [
+          10.407,
+          24.007,
+          10.913,
+          11.312,
+          10.399
+        ]
+      },
+      "holdout": {
+        "mae_min": 11.228,
+        "rmse_min": 17.636,
+        "r2": 0.9134,
+        "median_ae_min": 7.721,
+        "p90_ae_min": 22.589
+      }
+    },
+    "RandomForest": {
+      "spatial_cv": {
+        "spatial_cv_mae_mean": 13.858,
+        "spatial_cv_mae_std": 3.945,
+        "spatial_cv_rmse_mean": 18.641,
+        "fold_maes": [
+          9.833,
+          19.305,
+          10.609,
+          17.912,
+          11.631
+        ]
+      },
+      "holdout": {
+        "mae_min": 8.396,
+        "rmse_min": 12.319,
+        "r2": 0.9578,
+        "median_ae_min": 5.991,
+        "p90_ae_min": 17.877
+      }
+    },
+    "XGBoost_Default": {
+      "spatial_cv": {
+        "spatial_cv_mae_mean": 12.653,
+        "spatial_cv_mae_std": 3.999,
+        "spatial_cv_rmse_mean": 16.928,
+        "fold_maes": [
+          8.879,
+          19.371,
+          10.192,
+          15.095,
+          9.729
+        ]
+      },
+      "holdout": {
+        "mae_min": 7.327,
+        "rmse_min": 10.438,
+        "r2": 0.9697,
+        "median_ae_min": 5.47,
+        "p90_ae_min": 15.493
+      }
+    },
+    "LightGBM_Default": {
+      "spatial_cv": {
+        "spatial_cv_mae_mean": 11.944,
+        "spatial_cv_mae_std": 3.303,
+        "spatial_cv_rmse_mean": 16.227,
+        "fold_maes": [
+          9.231,
+          17.961,
+          9.81,
+          13.056,
+          9.663
+        ]
+      },
+      "holdout": {
+        "mae_min": 7.333,
+        "rmse_min": 10.456,
+        "r2": 0.9696,
+        "median_ae_min": 5.428,
+        "p90_ae_min": 15.193
+      }
+    },
+    "LightGBM_Optuna": {
+      "spatial_cv": {
+        "spatial_cv_mae_mean": 11.721,
+        "spatial_cv_mae_std": 3.397,
+        "spatial_cv_rmse_mean": 15.973,
+        "fold_maes": [
+          8.838,
+          17.969,
+          9.58,
+          12.69,
+          9.528
+        ]
+      },
+      "holdout": {
+        "mae_min": 7.283,
+        "rmse_min": 10.291,
+        "r2": 0.9705,
+        "median_ae_min": 5.467,
+        "p90_ae_min": 15.143
+      },
+      "best_params": {
+        "n_estimators": 287,
+        "learning_rate": 0.04213707386452716,
+        "num_leaves": 32,
+        "max_depth": 8,
+        "min_child_samples": 16,
+        "subsample": 0.7209198483669051,
+        "colsample_bytree": 0.7666018675588111,
+        "reg_alpha": 1.045938068500412,
+        "reg_lambda": 0.5000457207016307
+      }
+    },
+    "XGBoost_Optuna": {
+      "spatial_cv": {
+        "spatial_cv_mae_mean": 11.989,
+        "spatial_cv_mae_std": 3.514,
+        "spatial_cv_rmse_mean": 16.232,
+        "fold_maes": [
+          9.061,
+          18.505,
+          9.951,
+          12.851,
+          9.578
+        ]
+      },
+      "holdout": {
+        "mae_min": 7.362,
+        "rmse_min": 10.587,
+        "r2": 0.9688,
+        "median_ae_min": 5.468,
+        "p90_ae_min": 15.586
+      },
+      "best_params": {
+        "n_estimators": 306,
+        "learning_rate": 0.04330444904597088,
+        "max_depth": 7,
+        "min_child_weight": 18,
+        "subsample": 0.9810937342781025,
+        "colsample_bytree": 0.6816475142687877,
+        "reg_alpha": 0.012700173408570346,
+        "reg_lambda": 0.12133347923195685
+      }
+    }
+  },
+  "robustness": {
+    "operational_slices": {
+      "normal_clear_offpeak": {
+        "mae_min": 6.088,
+        "rmse_min": 8.625,
+        "r2": 0.9632,
+        "median_ae_min": 4.626,
+        "p90_ae_min": 12.217,
+        "sample_size": 1176
+      },
+      "rush_hour_weekday": {
+        "mae_min": 8.447,
+        "rmse_min": 11.998,
+        "r2": 0.967,
+        "median_ae_min": 6.255,
+        "p90_ae_min": 17.782,
+        "sample_size": 857
+      },
+      "heavy_rain_or_storm": {
+        "mae_min": 12.224,
+        "rmse_min": 16.461,
+        "r2": 0.962,
+        "median_ae_min": 9.297,
+        "p90_ae_min": 27.268,
+        "sample_size": 289
+      },
+      "extreme_rush_and_heavy_rain": {
+        "mae_min": 14.338,
+        "rmse_min": 19.974,
+        "r2": 0.944,
+        "median_ae_min": 10.561,
+        "p90_ae_min": 34.692,
+        "sample_size": 103
+      },
+      "heavy_load_uphill": {
+        "mae_min": 9.301,
+        "rmse_min": 13.152,
+        "r2": 0.9788,
+        "median_ae_min": 6.873,
+        "p90_ae_min": 18.016,
+        "sample_size": 70
+      }
+    },
+    "per_corridor": {
+      "corridor_east_industrial": {
+        "mae_min": 6.69,
+        "rmse_min": 9.355,
+        "r2": 0.9365,
+        "median_ae_min": 5.19,
+        "p90_ae_min": 14.158,
+        "sample_size": 985
+      },
+      "corridor_intercity_jabar": {
+        "mae_min": 10.567,
+        "rmse_min": 15.191,
+        "r2": 0.9628,
+        "median_ae_min": 7.498,
+        "p90_ae_min": 22.564,
+        "sample_size": 307
+      },
+      "corridor_north_port": {
+        "mae_min": 6.298,
+        "rmse_min": 8.724,
+        "r2": 0.8679,
+        "median_ae_min": 4.722,
+        "p90_ae_min": 13.044,
+        "sample_size": 494
+      },
+      "corridor_south_bogor": {
+        "mae_min": 7.227,
+        "rmse_min": 9.828,
+        "r2": 0.9218,
+        "median_ae_min": 5.91,
+        "p90_ae_min": 14.826,
+        "sample_size": 366
+      },
+      "corridor_west_banten": {
+        "mae_min": 7.416,
+        "rmse_min": 10.125,
+        "r2": 0.9472,
+        "median_ae_min": 5.557,
+        "p90_ae_min": 14.936,
+        "sample_size": 618
+      }
+    }
+  },
+  "artifacts": {
+    "model_bundle": "ml/artifacts/model_eta.joblib",
+    "feature_schema": "ml/artifacts/feature_schema.json",
+    "split_manifest": "ml/artifacts/split_manifest.json",
+    "optuna_trials_csv": "ml/artifacts/optuna_trials.csv",
+    "plots": [
+      "ml/artifacts/plots/model_comparison_mae.png",
+      "ml/artifacts/plots/actual_vs_predicted.png",
+      "ml/artifacts/plots/residual_distribution.png",
+      "ml/artifacts/plots/feature_importance.png",
+      "ml/artifacts/plots/robustness_slices.png"
+    ]
+  }
+}

@@ -1,0 +1,94 @@
+{
+  "rows_analyzed": 13849,
+  "static_baseline_mae_min": 41.65,
+  "rush_hour_mean_duration_min": 137.23,
+  "off_peak_mean_duration_min": 105.16,
+  "top_correlations_with_duration": {
+    "distance_km": 0.8008,
+    "elevation_grade": 0.7008,
+    "load_x_grade": 0.6865,
+    "congestion_sensitivity": -0.5639,
+    "rain_mm_per_hr": 0.3356,
+    "rain_x_rush": 0.3072,
+    "warehouse_queue_min": 0.2927,
+    "visibility_km": -0.2703,
+    "weather_severity": 0.2702,
+    "is_rush_hour": 0.2457,
+    "load_ratio": 0.035
+  },
+  "corridor_summary": {
+    "corridor_east_industrial": {
+      "count": 4923,
+      "mean_distance_km": 36.47,
+      "median_duration_min": 92.62,
+      "mean_duration_min": 97.95,
+      "static_mae_min": 37.91
+    },
+    "corridor_intercity_jabar": {
+      "count": 1535,
+      "mean_distance_km": 112.7,
+      "median_duration_min": 223.47,
+      "mean_duration_min": 221.09,
+      "static_mae_min": 41.17
+    },
+    "corridor_north_port": {
+      "count": 2468,
+      "mean_distance_km": 11.01,
+      "median_duration_min": 68.21,
+      "mean_duration_min": 71.2,
+      "static_mae_min": 52.86
+    },
+    "corridor_south_bogor": {
+      "count": 1829,
+      "mean_distance_km": 37.38,
+      "median_duration_min": 99.3,
+      "mean_duration_min": 105.37,
+      "static_mae_min": 43.16
+    },
+    "corridor_west_banten": {
+      "count": 3094,
+      "mean_distance_km": 57.27,
+      "median_duration_min": 122.36,
+      "mean_duration_min": 130.62,
+      "static_mae_min": 38.01
+    }
+  },
+  "weather_summary": {
+    "clear": {
+      "count": 4377,
+      "mean_duration_min": 106.07,
+      "mean_delay_vs_static_min": 29.54
+    },
+    "cloudy": {
+      "count": 3996,
+      "mean_duration_min": 106.21,
+      "mean_delay_vs_static_min": 31.74
+    },
+    "light_rain": {
+      "count": 2394,
+      "mean_duration_min": 110.29,
+      "mean_delay_vs_static_min": 34.01
+    },
+    "moderate_rain": {
+      "count": 1650,
+      "mean_duration_min": 122.16,
+      "mean_delay_vs_static_min": 46.97
+    },
+    "heavy_rain": {
+      "count": 1030,
+      "mean_duration_min": 152.98,
+      "mean_delay_vs_static_min": 79.86
+    },
+    "storm": {
+      "count": 402,
+      "mean_duration_min": 204.66,
+      "mean_delay_vs_static_min": 136.02
+    }
+  },
+  "plots_generated": [
+    "ml/artifacts/plots/eda_duration_distribution.png",
+    "ml/artifacts/plots/eda_corridor_boxplot.png",
+    "ml/artifacts/plots/eda_rush_rain_heatmap.png",
+    "ml/artifacts/plots/eda_correlation_matrix.png"
+  ]
+}

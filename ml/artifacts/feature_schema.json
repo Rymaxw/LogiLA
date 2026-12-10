@@ -1,0 +1,88 @@
+{
+  "numeric_features": [
+    "distance_km",
+    "haversine_km",
+    "route_circuity",
+    "truck_capacity_ton",
+    "cargo_tonnage",
+    "load_ratio",
+    "departure_hour",
+    "day_of_week",
+    "month",
+    "is_weekend",
+    "is_rush_hour",
+    "is_wet_season",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "weather_severity",
+    "rain_mm_per_hr",
+    "visibility_km",
+    "temperature_c",
+    "warehouse_queue_min",
+    "elevation_grade",
+    "congestion_sensitivity",
+    "rain_x_rush",
+    "load_x_grade"
+  ],
+  "categorical_features": [
+    "route_type",
+    "truck_type",
+    "weather_condition"
+  ],
+  "all_model_features": [
+    "distance_km",
+    "haversine_km",
+    "route_circuity",
+    "truck_capacity_ton",
+    "cargo_tonnage",
+    "load_ratio",
+    "departure_hour",
+    "day_of_week",
+    "month",
+    "is_weekend",
+    "is_rush_hour",
+    "is_wet_season",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "weather_severity",
+    "rain_mm_per_hr",
+    "visibility_km",
+    "temperature_c",
+    "warehouse_queue_min",
+    "elevation_grade",
+    "congestion_sensitivity",
+    "rain_x_rush",
+    "load_x_grade",
+    "route_type",
+    "truck_type",
+    "weather_condition"
+  ],
+  "allowed_categories": {
+    "route_type": [
+      "urban_arterial",
+      "toll_mixed",
+      "toll_heavy"
+    ],
+    "truck_type": [
+      "CDD_Box",
+      "Fuso_Box",
+      "Tronton_Wingbox",
+      "Trailer_40ft"
+    ],
+    "weather_condition": [
+      "clear",
+      "cloudy",
+      "light_rain",
+      "moderate_rain",
+      "heavy_rain",
+      "storm"
+    ]
+  },
+  "target_column": "actual_duration_min",
+  "residual_anchor_speed_kmh": 42.0,
+  "static_baseline_speed_kmh": 36.0
+}
